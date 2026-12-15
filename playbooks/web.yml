@@ -1,0 +1,8 @@
+---
+- name: Configure managed web servers
+  hosts: role_web
+  become: true
+  gather_facts: true
+  roles:
+    - role: base
+    - role: nginx

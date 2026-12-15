@@ -1,0 +1,34 @@
+---
+- name: Apply package updates to managed hosts
+  hosts: all
+  become: true
+  gather_facts: true
+  serial: 1
+  max_fail_percentage: 0
+  tasks:
+    - name: Verify the host uses a supported package manager
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.pkg_mgr in ['apt', 'dnf', 'yum']
+        fail_msg: "Package patching supports apt, dnf, and yum hosts only."
+
+    - name: Update Debian-family packages
+      ansible.builtin.apt:
+        upgrade: dist
+        update_cache: true
+        cache_valid_time: 3600
+      when: ansible_facts.pkg_mgr == 'apt'
+
+    - name: Update DNF-managed packages
+      ansible.builtin.dnf:
+        name: "*"
+        state: latest
+        update_only: true
+      when: ansible_facts.pkg_mgr == 'dnf'
+
+    - name: Update YUM-managed packages
+      ansible.builtin.yum:
+        name: "*"
+        state: latest
+        update_only: true
+      when: ansible_facts.pkg_mgr == 'yum'

@@ -1,0 +1,9 @@
+---
+base_debian_packages:
+  - ca-certificates
+  - curl
+  - unzip
+base_redhat_packages:
+  - ca-certificates
+  - curl
+  - unzip

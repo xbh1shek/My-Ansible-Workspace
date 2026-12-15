@@ -1,0 +1,15 @@
+# Local secrets and environment-specific variables
+*.local.yml
+*.local.yaml
+vault-password-file
+.vault-pass
+
+# Ansible runtime files
+*.retry
+.ansible/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/

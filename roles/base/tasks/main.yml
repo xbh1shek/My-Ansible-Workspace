@@ -1,0 +1,22 @@
+---
+- name: Verify the operating system is supported
+  ansible.builtin.assert:
+    that:
+      - ansible_facts.os_family in ['Debian', 'RedHat']
+    fail_msg: >-
+      The base role supports Debian-family and Red Hat-family systems only.
+      Detected OS family: {{ ansible_facts.os_family | default('unknown') }}.
+
+- name: Install baseline packages on Debian-family systems
+  ansible.builtin.apt:
+    name: "{{ base_debian_packages }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  when: ansible_facts.os_family == 'Debian'
+
+- name: Install baseline packages on Red Hat-family systems
+  ansible.builtin.package:
+    name: "{{ base_redhat_packages }}"
+    state: present
+  when: ansible_facts.os_family == 'RedHat'

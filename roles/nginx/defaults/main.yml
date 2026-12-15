@@ -1,0 +1,6 @@
+---
+nginx_package_name: nginx
+nginx_service_name: nginx
+nginx_document_root: "{{ '/var/www/html' if ansible_facts.os_family == 'Debian' else '/usr/share/nginx/html' }}"
+nginx_site_title: Managed by Ansible
+nginx_site_message: This web server is managed by Ansible.

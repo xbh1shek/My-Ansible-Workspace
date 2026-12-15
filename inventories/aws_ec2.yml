@@ -1,0 +1,20 @@
+---
+plugin: amazon.aws.aws_ec2
+regions:
+  - "{{ lookup('env', 'AWS_REGION') | default(lookup('env', 'AWS_DEFAULT_REGION'), true) | default('us-east-1', true) }}"
+filters:
+  instance-state-name: running
+  "tag:ManagedBy": ansible
+hostnames:
+  - private-ip-address
+keyed_groups:
+  - key: tags.Environment
+    prefix: environment
+    separator: _
+  - key: tags.Role
+    prefix: role
+    separator: _
+compose:
+  ansible_host: private_ip_address
+  ansible_user: tags.AnsibleUser | default('ec2-user')
+strict: false

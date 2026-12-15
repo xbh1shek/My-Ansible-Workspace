@@ -1,0 +1,60 @@
+---
+- name: Provision an AWS EC2 instance
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    aws_region: "{{ lookup('env', 'AWS_REGION') | default(lookup('env', 'AWS_DEFAULT_REGION'), true) | default('us-east-1', true) }}"
+    instance_type: t3.micro
+    instance_name: ansible-managed
+    environment: staging
+    instance_role: web
+    instance_count: 1
+    instance_tags:
+      Name: "{{ instance_name }}"
+      ManagedBy: ansible
+      Environment: "{{ environment }}"
+      Role: "{{ instance_role }}"
+  tasks:
+    - name: Validate required infrastructure inputs
+      ansible.builtin.assert:
+        that:
+          - ami_id is defined and ami_id | length > 0
+          - subnet_id is defined and subnet_id | length > 0
+          - security_group_ids is defined and security_group_ids | length > 0
+          - aws_region | length > 0
+          - instance_count | int > 0
+        fail_msg: >-
+          Provide ami_id, subnet_id, and a non-empty security_group_ids list.
+          Set the region and review all values before provisioning.
+
+    - name: Create or start the tagged EC2 instance
+      amazon.aws.ec2_instance:
+        name: "{{ instance_name }}"
+        region: "{{ aws_region }}"
+        image_id: "{{ ami_id }}"
+        instance_type: "{{ instance_type }}"
+        vpc_subnet_id: "{{ subnet_id }}"
+        security_groups: "{{ security_group_ids }}"
+        key_name: "{{ key_name | default(omit) }}"
+        exact_count: "{{ instance_count | int }}"
+        filters:
+          "tag:Name": "{{ instance_name }}"
+          "tag:ManagedBy": ansible
+          "tag:Environment": "{{ environment }}"
+          "tag:Role": "{{ instance_role }}"
+        tags: "{{ instance_tags }}"
+        state: running
+        wait: true
+        wait_timeout: 600
+      register: provisioned_instances
+
+    - name: Report provisioned instance IDs
+      ansible.builtin.debug:
+        msg: >-
+          Instance IDs: {{
+            provisioned_instances.instances
+            | default([])
+            | map(attribute='instance_id')
+            | list
+          }}
